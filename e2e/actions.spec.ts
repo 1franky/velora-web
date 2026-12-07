@@ -51,6 +51,7 @@ test.describe("recalcular", () => {
   test("sigue el trabajo y muestra las métricas nuevas sin recargar", async ({ page }) => {
     await page.goto(LATEST);
     const elevation = page
+      .getByRole("region", { name: "Métricas" })
       .getByRole("term")
       .filter({ hasText: /^Desnivel positivo$/ })
       .locator("..");

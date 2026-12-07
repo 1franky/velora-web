@@ -923,6 +923,8 @@ createServer(async (req, res) => {
         endedAt: new Date(started + 1_800_000).toISOString(),
         elapsedTimeSeconds: 1_800,
         distanceMeters: 14_850,
+        elevationGainMeters: 212.6,
+        elevationLossMeters: null,
         pointCount: 1_790,
         averageHeartRateBpm: 141,
         maxHeartRateBpm: null,

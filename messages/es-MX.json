@@ -468,6 +468,8 @@
     "metrics": {
       "distance": "Distancia",
       "elapsedTime": "Tiempo total",
+      "elevationGain": "Desnivel positivo",
+      "elevationLoss": "Desnivel negativo",
       "averageHeartRate": "FC media",
       "maxHeartRate": "FC máxima",
       "points": "Puntos GPS"

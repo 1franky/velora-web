@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SecondaryRecording } from "./data";
 import { watchRecordingMetrics, watchRecordingSpan } from "./secondary";
-import { formatDistance, formatDuration } from "@/lib/format/units";
+import { formatDistance, formatDuration, formatElevation } from "@/lib/format/units";
 
 const recording = (overrides: Partial<SecondaryRecording> = {}): SecondaryRecording => ({
   id: "0d1f9c5e-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
@@ -15,6 +15,8 @@ const recording = (overrides: Partial<SecondaryRecording> = {}): SecondaryRecord
   endedAt: "2026-12-05T22:20:00Z",
   elapsedTimeSeconds: 1911,
   distanceMeters: 5512,
+  elevationGainMeters: 23.4,
+  elevationLossMeters: 17.1,
   pointCount: 1874,
   averageHeartRateBpm: 128,
   maxHeartRateBpm: 162,
@@ -27,6 +29,8 @@ describe("watchRecordingMetrics", () => {
     expect(watchRecordingMetrics(recording())).toEqual([
       { key: "distance", value: formatDistance(5512) },
       { key: "elapsedTime", value: formatDuration(1911) },
+      { key: "elevationGain", value: formatElevation(23.4) },
+      { key: "elevationLoss", value: formatElevation(17.1) },
       { key: "averageHeartRate", value: "128 ppm" },
       { key: "maxHeartRate", value: "162 ppm" },
       { key: "points", value: "1,874" },
@@ -35,7 +39,13 @@ describe("watchRecordingMetrics", () => {
 
   it("omite las que no tiene en lugar de mostrar un guion", () => {
     const keys = watchRecordingMetrics(
-      recording({ distanceMeters: null, averageHeartRateBpm: null, maxHeartRateBpm: null }),
+      recording({
+        distanceMeters: null,
+        elevationGainMeters: null,
+        elevationLossMeters: null,
+        averageHeartRateBpm: null,
+        maxHeartRateBpm: null,
+      }),
     ).map((metric) => metric.key);
 
     expect(keys).toEqual(["elapsedTime", "points"]);
