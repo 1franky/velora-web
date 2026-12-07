@@ -72,6 +72,8 @@ test("muestra la grabación del reloj con sus métricas y omite las que no tiene
   await expect(watch).toContainText("14.9 km");
   await expect(watch).toContainText("141 ppm");
   await expect(watch).toContainText("1,790");
+  await expect(watch.getByText("Desnivel positivo")).toBeVisible();
+  await expect(watch.getByText("Desnivel negativo")).toHaveCount(0);
   await expect(watch.getByText("FC máxima")).toHaveCount(0);
   await expect(watch).toContainText("Se adjuntó sola");
 });

@@ -1,4 +1,4 @@
-// Generado por scripts/api-types.mjs desde velora-api@6d37adb92d16bde73f3430194838803ee463dd0c. No editar a mano.
+// Generado por scripts/api-types.mjs desde velora-api@eb2a58b33af35ac7029c6b2d41cb1f6d4643c328. No editar a mano.
 
 export interface paths {
     "/auth/login": {
@@ -834,6 +834,10 @@ export interface components {
             endedAt: string;
             elapsedTimeSeconds: number;
             distanceMeters: number | null;
+            /** @description Desnivel positivo derivado de la altitud del archivo (derived-metrics/1); null si no trae altitud */
+            elevationGainMeters: number | null;
+            /** @description Desnivel negativo, mismo cálculo; null si no trae altitud */
+            elevationLossMeters: number | null;
             pointCount: number;
             averageHeartRateBpm: number | null;
             maxHeartRateBpm: number | null;
