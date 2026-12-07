@@ -904,6 +904,32 @@ createServer(async (req, res) => {
       .map(publicSummary);
     return send(res, 200, { items });
   }
+  // Grabación del reloj (ADR-032): una adjunta a las rodadas de exterior; en rodillo no hay.
+  const watchMatch = /^GET \/api\/v1\/activities\/([\w-]+)\/secondary-recordings$/.exec(route);
+  if (watchMatch) {
+    const found = state.activities.find((a) => a.id === watchMatch[1]);
+    if (!found || found.subType === "INDOOR") return send(res, 200, []);
+    const started = Date.parse(found.startedAt) + 30_000;
+    return send(res, 200, [
+      {
+        id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        source: "WATCH",
+        clientRecordingId: "1e2a3b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+        status: "ATTACHED",
+        activityId: found.id,
+        attachedBy: "AUTO",
+        completeness: "PARTIAL",
+        startedAt: new Date(started).toISOString(),
+        endedAt: new Date(started + 1_800_000).toISOString(),
+        elapsedTimeSeconds: 1_800,
+        distanceMeters: 14_850,
+        pointCount: 1_790,
+        averageHeartRateBpm: 141,
+        maxHeartRateBpm: null,
+        receivedAt: new Date(started + 1_900_000).toISOString(),
+      },
+    ]);
+  }
   const extraMatch = /^GET \/api\/v1\/activities\/([\w-]+)\/(streams|laps)$/.exec(route);
   if (extraMatch) {
     const found = state.activities.find((a) => a.id === extraMatch[1]);

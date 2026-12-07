@@ -458,6 +458,24 @@
     },
     "unavailable": "No pudimos cargar las gráficas. Intenta recargar la página."
   },
+  "watchRecordings": {
+    "title": "Grabación del reloj",
+    "recordingLabel": "Grabación del reloj de {span}",
+    "completeness": {
+      "COMPLETE": "Completa",
+      "PARTIAL": "Parcial"
+    },
+    "metrics": {
+      "distance": "Distancia",
+      "elapsedTime": "Tiempo total",
+      "averageHeartRate": "FC media",
+      "maxHeartRate": "FC máxima",
+      "points": "Puntos GPS"
+    },
+    "attachedAuto": "Se adjuntó sola porque coincide en tiempo con esta rodada.",
+    "attachedByUser": "La adjuntaste tú a esta rodada.",
+    "notInAnalytics": "Es un respaldo: sus cifras no cambian las métricas de la actividad."
+  },
   "laps": {
     "title": "Vueltas",
     "caption": "Vueltas registradas por el dispositivo",

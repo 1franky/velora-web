@@ -1,4 +1,4 @@
-// Generado por scripts/api-types.mjs desde velora-api@a458f606887bd35e387b787c1c5badcd2bc4cb6a. No editar a mano.
+// Generado por scripts/api-types.mjs desde velora-api@6d37adb92d16bde73f3430194838803ee463dd0c. No editar a mano.
 
 export interface paths {
     "/auth/login": {
@@ -481,6 +481,104 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/secondary-recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listar grabaciones secundarias, de la más reciente a la más antigua */
+        get: operations["listSecondaryRecordings"];
+        put?: never;
+        /**
+         * Subir una grabación secundaria (respaldo de otro dispositivo)
+         * @description ADR-032. Guarda el archivo y crea un trabajo asíncrono de tipo SECONDARY; su estado se consulta en /imports/{jobId}. La grabación no es una actividad: no aparece en /activities ni en la analítica. Se adjunta sola a la actividad que se solapa al menos un 50 % (secondary-match/1), al subirla o cuando esa actividad llegue después. Idempotente por clientRecordingId: el mismo archivo devuelve la grabación (200) o el trabajo pendiente (202).
+         */
+        post: operations["uploadSecondaryRecording"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secondary-recordings/{recordingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        /** Consultar una grabación secundaria */
+        get: operations["getSecondaryRecording"];
+        put?: never;
+        post?: never;
+        /** Borrar una grabación secundaria y su archivo original */
+        delete: operations["deleteSecondaryRecording"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secondary-recordings/{recordingId}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Adjuntar a mano a una actividad, o desasignar con activityId null
+         * @description La asignación automática no vuelve a mover una grabación decidida por el usuario.
+         */
+        put: operations["assignSecondaryRecording"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secondary-recordings/{recordingId}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recuperar como actividad una grabación sin asignar
+         * @description Para cuando el dispositivo principal no grabó. Crea un trabajo de importación de tipo PROMOTE con el mismo original; al completarse, la actividad existe y la grabación secundaria deja de existir (una sola copia).
+         */
+        post: operations["promoteSecondaryRecording"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/activities/{activityId}/secondary-recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grabaciones secundarias adjuntas a una actividad */
+        get: operations["listActivitySecondaryRecordings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard/summary": {
         parameters: {
             query?: never;
@@ -711,6 +809,36 @@ export interface components {
             instance?: string;
             /** @description Identificador para correlacionar errores 500 con los logs. Es el X-Request-Id de la solicitud. */
             errorId?: string;
+            /** @description Código estable para el cliente en algunos conflictos (p. ej. RECORDING_CONFLICT). */
+            code?: string;
+        };
+        /** @description Archivo de otro dispositivo guardado junto a una actividad, sin ser una actividad (ADR-032). */
+        SecondaryRecording: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            source: "WATCH";
+            /** Format: uuid */
+            clientRecordingId: string;
+            /** @enum {string} */
+            status: "ATTACHED" | "UNASSIGNED";
+            /** Format: uuid */
+            activityId: string | null;
+            /** @enum {string|null} */
+            attachedBy: "AUTO" | "USER" | null;
+            /** @enum {string} */
+            completeness: "COMPLETE" | "PARTIAL";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            elapsedTimeSeconds: number;
+            distanceMeters: number | null;
+            pointCount: number;
+            averageHeartRateBpm: number | null;
+            maxHeartRateBpm: number | null;
+            /** Format: date-time */
+            receivedAt: string;
         };
         StravaStatus: {
             /** @description Si el conector está encendido en el servidor */
@@ -1025,8 +1153,11 @@ export interface components {
         ImportJob: {
             /** Format: uuid */
             jobId: string;
-            /** @enum {string} */
-            kind: "IMPORT" | "REPROCESS";
+            /**
+             * @description SECONDARY y PROMOTE son de grabaciones secundarias (ADR-032).
+             * @enum {string}
+             */
+            kind: "IMPORT" | "REPROCESS" | "SECONDARY" | "PROMOTE";
             /** @enum {string} */
             status: "QUEUED" | "PROCESSING" | "COMPLETED" | "DUPLICATE" | "REJECTED" | "FAILED";
             /**
@@ -1034,6 +1165,11 @@ export interface components {
              * @description Actividad creada (COMPLETED) o la ya existente (DUPLICATE).
              */
             activityId?: string | null;
+            /**
+             * Format: uuid
+             * @description SECONDARY: grabación creada (COMPLETED) o la ya existente con el mismo archivo (DUPLICATE). PROMOTE: la grabación que se recupera.
+             */
+            secondaryRecordingId?: string | null;
             /** @description Motivo de REJECTED (EMPTY_FILE, UNSUPPORTED_FORMAT, MALFORMED_FILE, FORBIDDEN_XML_CONSTRUCT, TOO_MANY_POINTS, INVALID_DATA) o, en FAILED, INTERNAL_ERROR o ACTIVITY_NOT_FOUND (reproceso de una actividad borrada). */
             errorCode?: string | null;
             /** @description Explicación en es-MX; nunca incluye contenido del archivo. */
@@ -2154,6 +2290,246 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listSecondaryRecordings: {
+        parameters: {
+            query?: {
+                status?: "ATTACHED" | "UNASSIGNED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Página de grabaciones */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["SecondaryRecording"][];
+                        total: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    uploadSecondaryRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @enum {string} */
+                    source: "WATCH";
+                    /**
+                     * Format: uuid
+                     * @description Id que genera el dispositivo al empezar a grabar.
+                     */
+                    clientRecordingId: string;
+                    /**
+                     * @description PARTIAL si el dispositivo la recuperó tras un corte.
+                     * @enum {string}
+                     */
+                    completeness: "COMPLETE" | "PARTIAL";
+                };
+            };
+        };
+        responses: {
+            /** @description Ya existía con el mismo archivo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondaryRecording"];
+                };
+            };
+            /** @description Subida aceptada */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportAccepted"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            /** @description code RECORDING_CONFLICT (mismo clientRecordingId con otro archivo) o ALREADY_IMPORTED_AS_ACTIVITY (el archivo ya se importó como actividad). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Archivo demasiado grande */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getSecondaryRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Grabación */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondaryRecording"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteSecondaryRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Grabación borrada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description code PROMOTION_PENDING (se está recuperando como actividad) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    assignSecondaryRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    activityId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Grabación actualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondaryRecording"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    promoteSecondaryRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recuperación aceptada (o ya pendiente) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportAccepted"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            /** @description code RECORDING_ATTACHED (está adjunta; desasignarla antes) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listActivitySecondaryRecordings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activityId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Grabaciones adjuntas (puede estar vacía) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecondaryRecording"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
     getDashboardSummary: {

@@ -13,7 +13,15 @@ import { listAllBikes } from "@/lib/catalog/data";
 import { NewTerritoryPanel } from "@/components/activities/new-territory-panel";
 import { ActivityMap } from "@/components/activities/activity-map";
 import { LapsTable } from "@/components/activities/laps-table";
-import { getActivity, getClimbs, getLaps, getStreams, type ActivityDetail } from "@/lib/activities/data";
+import { WatchRecordings } from "@/components/activities/watch-recordings";
+import {
+  getActivity,
+  getClimbs,
+  getLaps,
+  getSecondaryRecordings,
+  getStreams,
+  type ActivityDetail,
+} from "@/lib/activities/data";
 import { prepareSeries } from "@/lib/activities/series";
 import { basemapAvailable } from "@/lib/basemap/available";
 import {
@@ -116,6 +124,9 @@ async function Detail({ params, searchParams }: DetailProps) {
           <Laps id={activity.id} />
         </Suspense>
       )}
+      <Suspense>
+        <Watch id={activity.id} timeZone={activity.timeZone} />
+      </Suspense>
       <p className="text-sm text-tinta-suave">
         {t("detail.source", {
           format: activity.originalFile.format,
@@ -198,4 +209,10 @@ async function Climbs({ id }: { id: string }) {
 async function Laps({ id }: { id: string }) {
   const result = await getLaps(id);
   return result.ok && result.data.length > 1 ? <LapsTable laps={result.data} /> : null;
+}
+
+/** Grabación del reloj (ADR-032): solo si hay alguna adjunta; si la consulta falla, el detalle sigue sin ella. */
+async function Watch({ id, timeZone }: { id: string; timeZone: string }) {
+  const recordings = await getSecondaryRecordings(id);
+  return recordings && recordings.length > 0 ? <WatchRecordings recordings={recordings} timeZone={timeZone} /> : null;
 }
