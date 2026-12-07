@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import type { SecondaryRecording } from "./data";
+import { watchRecordingMetrics, watchRecordingSpan } from "./secondary";
+import { formatDistance, formatDuration } from "@/lib/format/units";
+
+const recording = (overrides: Partial<SecondaryRecording> = {}): SecondaryRecording => ({
+  id: "0d1f9c5e-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
+  source: "WATCH",
+  clientRecordingId: "1e2a3b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b",
+  status: "ATTACHED",
+  activityId: "0b97ee29-845f-4eb7-a318-db7e94177454",
+  attachedBy: "AUTO",
+  completeness: "COMPLETE",
+  startedAt: "2026-12-05T21:48:00Z",
+  endedAt: "2026-12-05T22:20:00Z",
+  elapsedTimeSeconds: 1911,
+  distanceMeters: 5512,
+  pointCount: 1874,
+  averageHeartRateBpm: 128,
+  maxHeartRateBpm: 162,
+  receivedAt: "2026-12-05T22:21:00Z",
+  ...overrides,
+});
+
+describe("watchRecordingMetrics", () => {
+  it("muestra todas las métricas en orden cuando la grabación las trae", () => {
+    expect(watchRecordingMetrics(recording())).toEqual([
+      { key: "distance", value: formatDistance(5512) },
+      { key: "elapsedTime", value: formatDuration(1911) },
+      { key: "averageHeartRate", value: "128 ppm" },
+      { key: "maxHeartRate", value: "162 ppm" },
+      { key: "points", value: "1,874" },
+    ]);
+  });
+
+  it("omite las que no tiene en lugar de mostrar un guion", () => {
+    const keys = watchRecordingMetrics(
+      recording({ distanceMeters: null, averageHeartRateBpm: null, maxHeartRateBpm: null }),
+    ).map((metric) => metric.key);
+
+    expect(keys).toEqual(["elapsedTime", "points"]);
+  });
+});
+
+describe("watchRecordingSpan", () => {
+  it("da el inicio y el fin en la zona de la actividad", () => {
+    expect(watchRecordingSpan(recording(), "America/Mexico_City")).toBe("15:48–16:20");
+  });
+});

@@ -78,6 +78,25 @@ export async function getClimbs(id: string): Promise<ActivityClimbs | null> {
   }
 }
 
+export type SecondaryRecording = components["schemas"]["SecondaryRecording"];
+
+/**
+ * Grabaciones de otro dispositivo (el reloj) adjuntas a la actividad (ADR-032). `null` si fallan: son un respaldo y
+ * no bloquean el detalle.
+ */
+export async function getSecondaryRecordings(id: string): Promise<SecondaryRecording[] | null> {
+  try {
+    const { data } = await (
+      await api()
+    ).GET("/activities/{activityId}/secondary-recordings", {
+      params: { path: { activityId: id } },
+    });
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getStreams(id: string): Promise<Loaded<components["schemas"]["ActivityStreams"]>> {
   try {
     const { data, response } = await (

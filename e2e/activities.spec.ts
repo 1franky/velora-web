@@ -97,8 +97,14 @@ test.describe("detalle", () => {
 
     await expect(page).toHaveTitle("Rodada 30 · Velora");
     await expect(page.getByRole("heading", { level: 1, name: "Rodada 30" })).toBeVisible();
-    // Next conserva oculta la página anterior (la lista): se busca dentro de las métricas.
-    await expect(page.getByRole("term").filter({ hasText: /^Distancia$/ })).toBeVisible();
+    // Next conserva oculta la página anterior (la lista), y la grabación del reloj repite «Distancia»: se busca
+    // dentro de las métricas de la actividad.
+    await expect(
+      page
+        .getByRole("region", { name: "Métricas" })
+        .getByRole("term")
+        .filter({ hasText: /^Distancia$/ }),
+    ).toBeVisible();
     await expect(page.getByText("Frecuencia cardiaca media")).toBeVisible();
     await expect(page.getByText("142 ppm")).toBeVisible();
     // Sin potencia en el archivo: no se muestra en lugar de mostrar un cero.

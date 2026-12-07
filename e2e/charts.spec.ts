@@ -63,6 +63,26 @@ test("las vueltas omiten las columnas sin datos", async ({ page }) => {
   await expect(laps.getByRole("row").nth(1)).toContainText("5.0 km");
 });
 
+test("muestra la grabación del reloj con sus métricas y omite las que no tiene", async ({ page }) => {
+  await page.goto(RIDE);
+  const watch = page.getByRole("region", { name: "Grabación del reloj" });
+
+  await expect(watch.getByRole("article")).toHaveCount(1);
+  await expect(watch).toContainText("Parcial");
+  await expect(watch).toContainText("14.9 km");
+  await expect(watch).toContainText("141 ppm");
+  await expect(watch).toContainText("1,790");
+  await expect(watch.getByText("FC máxima")).toHaveCount(0);
+  await expect(watch).toContainText("Se adjuntó sola");
+});
+
+test("sin grabación del reloj no aparece la sección", async ({ page }) => {
+  await page.goto(INDOOR);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await expect(page.getByRole("region", { name: "Grabación del reloj" })).toHaveCount(0);
+});
+
 test("en rodillo grafica contra el tiempo, con potencia y sin altitud ni vueltas", async ({ page }) => {
   await page.goto(INDOOR);
 
