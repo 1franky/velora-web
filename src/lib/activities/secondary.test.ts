@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SecondaryRecording } from "./data";
-import { watchRecordingMetrics, watchRecordingSpan } from "./secondary";
+import { watchAltitudeSeries, watchRecordingMetrics, watchRecordingSpan } from "./secondary";
 import { formatDistance, formatDuration, formatElevation } from "@/lib/format/units";
 
 const recording = (overrides: Partial<SecondaryRecording> = {}): SecondaryRecording => ({
@@ -55,5 +55,31 @@ describe("watchRecordingMetrics", () => {
 describe("watchRecordingSpan", () => {
   it("da el inicio y el fin en la zona de la actividad", () => {
     expect(watchRecordingSpan(recording(), "America/Mexico_City")).toBe("15:48–16:20");
+  });
+});
+
+describe("watchAltitudeSeries", () => {
+  it("deja solo la altitud, con eje de distancia y tiempo y sin posición", () => {
+    const prepared = watchAltitudeSeries({
+      sampleCount: 3,
+      streams: {
+        TIME: [0, 10_000, 20_000],
+        DISTANCE: [0, 50, 100],
+        ALTITUDE: [2240, 2245, 2250],
+        HEART_RATE: [120, 130, 140],
+      },
+    });
+
+    expect(prepared?.series.map((s) => s.key)).toEqual(["ALTITUDE"]);
+    expect(prepared?.series[0]).toMatchObject({ min: 2240, max: 2250 });
+    expect(prepared?.distanceKm).toEqual([0, 0.05, 0.1]);
+    expect(prepared?.elapsedSeconds).toEqual([0, 10, 20]);
+    expect(prepared?.positions).toBeNull();
+  });
+
+  it("sin altitud, sin eje o sin respuesta no hay gráfica", () => {
+    expect(watchAltitudeSeries(null)).toBeNull();
+    expect(watchAltitudeSeries({ sampleCount: 2, streams: { TIME: [0, 1000], ALTITUDE: [null, null] } })).toBeNull();
+    expect(watchAltitudeSeries({ sampleCount: 2, streams: { ALTITUDE: [2240, 2241] } })).toBeNull();
   });
 });

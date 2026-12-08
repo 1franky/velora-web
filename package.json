@@ -7,7 +7,7 @@
     "node": ">=26 <27"
   },
   "velora": {
-    "contractRef": "eb2a58b33af35ac7029c6b2d41cb1f6d4643c328"
+    "contractRef": "77e8965893787a14236a0863dd32fe803f399a2a"
   },
   "scripts": {
     "dev": "node scripts/vendor-maplibre.mjs && next dev",

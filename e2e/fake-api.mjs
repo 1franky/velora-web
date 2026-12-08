@@ -932,6 +932,18 @@ createServer(async (req, res) => {
       },
     ]);
   }
+  // Altitud del reloj: 181 muestras cada 10 s; sube 1 m por muestra hasta 2,420 m.
+  if (route === "GET /api/v1/secondary-recordings/9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d/streams") {
+    const n = 181;
+    return send(res, 200, {
+      sampleCount: n,
+      streams: {
+        TIME: Array.from({ length: n }, (_, i) => i * 10_000),
+        DISTANCE: Array.from({ length: n }, (_, i) => i * 82.5),
+        ALTITUDE: Array.from({ length: n }, (_, i) => 2_240 + i),
+      },
+    });
+  }
   const extraMatch = /^GET \/api\/v1\/activities\/([\w-]+)\/(streams|laps)$/.exec(route);
   if (extraMatch) {
     const found = state.activities.find((a) => a.id === extraMatch[1]);

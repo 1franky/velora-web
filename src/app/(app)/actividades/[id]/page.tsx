@@ -18,10 +18,12 @@ import {
   getActivity,
   getClimbs,
   getLaps,
+  getSecondaryRecordingStreams,
   getSecondaryRecordings,
   getStreams,
   type ActivityDetail,
 } from "@/lib/activities/data";
+import { watchAltitudeSeries } from "@/lib/activities/secondary";
 import { prepareSeries } from "@/lib/activities/series";
 import { basemapAvailable } from "@/lib/basemap/available";
 import {
@@ -214,5 +216,17 @@ async function Laps({ id }: { id: string }) {
 /** Grabación del reloj (ADR-032): solo si hay alguna adjunta; si la consulta falla, el detalle sigue sin ella. */
 async function Watch({ id, timeZone }: { id: string; timeZone: string }) {
   const recordings = await getSecondaryRecordings(id);
-  return recordings && recordings.length > 0 ? <WatchRecordings recordings={recordings} timeZone={timeZone} /> : null;
+  if (!recordings || recordings.length === 0) return null;
+  // Solo las que traen altitud (desnivel no nulo) tienen algo que graficar; las anteriores a WC-65 no.
+  const altitude = Object.fromEntries(
+    await Promise.all(
+      recordings
+        .filter((recording) => recording.elevationGainMeters != null)
+        .map(async (recording) => [
+          recording.id,
+          watchAltitudeSeries(await getSecondaryRecordingStreams(recording.id)),
+        ]),
+    ),
+  );
+  return <WatchRecordings recordings={recordings} timeZone={timeZone} altitude={altitude} />;
 }

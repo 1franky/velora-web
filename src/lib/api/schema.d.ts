@@ -1,4 +1,4 @@
-// Generado por scripts/api-types.mjs desde velora-api@eb2a58b33af35ac7029c6b2d41cb1f6d4643c328. No editar a mano.
+// Generado por scripts/api-types.mjs desde velora-api@77e8965893787a14236a0863dd32fe803f399a2a. No editar a mano.
 
 export interface paths {
     "/auth/login": {
@@ -517,6 +517,28 @@ export interface paths {
         post?: never;
         /** Borrar una grabación secundaria y su archivo original */
         delete: operations["deleteSecondaryRecording"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/secondary-recordings/{recordingId}/streams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Series por muestra de una grabación secundaria
+         * @description Mismo formato que /activities/{activityId}/streams; TIME en milisegundos desde el startedAt de la grabación. No incluye LATITUDE ni LONGITUDE (la posición se ve en el recorrido de la actividad); pedirlas es un 400.
+         */
+        get: operations["getSecondaryRecordingStreams"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2446,6 +2468,34 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+        };
+    };
+    getSecondaryRecordingStreams: {
+        parameters: {
+            query?: {
+                /** @description Tipos separados por coma; por defecto, todos los disponibles salvo la posición. */
+                types?: string;
+            };
+            header?: never;
+            path: {
+                recordingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Streams */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityStreams"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     assignSecondaryRecording: {

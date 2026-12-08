@@ -436,6 +436,7 @@
       "time": "Tiempo"
     },
     "hint": "Pasa el cursor o el dedo sobre una gráfica para ver los valores y el punto en el mapa.",
+    "hintNoMap": "Pasa el cursor o el dedo sobre la gráfica para ver los valores.",
     "atDistance": "En el km {km}",
     "atTime": "A las {time} del inicio",
     "range": "mín. {min}, máx. {max}",
@@ -461,6 +462,7 @@
   "watchRecordings": {
     "title": "Grabación del reloj",
     "recordingLabel": "Grabación del reloj de {span}",
+    "altitudeTitle": "Altitud del reloj",
     "completeness": {
       "COMPLETE": "Completa",
       "PARTIAL": "Parcial"
