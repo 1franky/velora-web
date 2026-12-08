@@ -36,8 +36,23 @@ function themeColors() {
  * sincroniza entre paneles y con el mapa. El valor señalado se lee en el encabezado de cada panel; sin cursor, el
  * encabezado muestra mínimo y máximo, así ningún dato depende de pasar el cursor.
  */
-export function ActivityCharts({ data }: { data: PreparedSeries }) {
+export function ActivityCharts({
+  data,
+  title,
+  headingId = "graficas-titulo",
+  headingLevel = 2,
+  showHint = true,
+}: {
+  data: PreparedSeries;
+  /** Por defecto, «Gráficas». */
+  title?: string;
+  headingId?: string;
+  headingLevel?: 2 | 3;
+  /** La pista menciona el mapa; las gráficas sin posición la omiten. */
+  showHint?: boolean;
+}) {
   const t = useTranslations("charts");
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const axes: Axis[] = [
     ...(data.distanceKm ? ["distance" as const] : []),
     ...(data.elapsedSeconds ? ["time" as const] : []),
@@ -162,11 +177,11 @@ export function ActivityCharts({ data }: { data: PreparedSeries }) {
         : t("atTime", { time: formatDuration(data.elapsedSeconds?.[index] ?? 0) });
 
   return (
-    <section aria-labelledby="graficas-titulo" className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="graficas-titulo" className="text-2xl font-semibold">
-          {t("title")}
-        </h2>
+        <Heading id={headingId} className={headingLevel === 2 ? "text-2xl font-semibold" : "text-lg font-semibold"}>
+          {title ?? t("title")}
+        </Heading>
         {axes.length > 1 && (
           <fieldset className="flex rounded-md border border-linea bg-superficie p-0.5 text-sm">
             <legend className="sr-only">{t("axis")}</legend>
@@ -177,7 +192,7 @@ export function ActivityCharts({ data }: { data: PreparedSeries }) {
               >
                 <input
                   type="radio"
-                  name="eje"
+                  name={`eje-${headingId}`}
                   value={option}
                   checked={axis === option}
                   onChange={() => setAxis(option)}
@@ -189,7 +204,7 @@ export function ActivityCharts({ data }: { data: PreparedSeries }) {
           </fieldset>
         )}
       </div>
-      <p className="cifras min-h-6 text-sm text-tinta-suave">{at ?? t("hint")}</p>
+      <p className="cifras min-h-6 text-sm text-tinta-suave">{at ?? (showHint ? t("hint") : t("hintNoMap"))}</p>
       <div className="flex flex-col divide-y divide-linea rounded-lg border border-linea bg-superficie">
         {data.series.map((series, i) => (
           <figure key={series.key} className="flex flex-col px-3 pt-3 pb-1">

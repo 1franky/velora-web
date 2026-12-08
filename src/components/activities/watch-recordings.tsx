@@ -1,18 +1,24 @@
 import { Watch } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { ActivityCharts } from "@/components/activities/activity-charts";
 import type { SecondaryRecording } from "@/lib/activities/data";
+import type { PreparedSeries } from "@/lib/activities/series";
 import { watchRecordingMetrics, watchRecordingSpan } from "@/lib/activities/secondary";
 
 /**
  * Grabaciones del reloj adjuntas a la actividad (ADR-032): el respaldo que grabó el reloj con su propio GPS. Solo se
- * muestra si hay alguna; sus cifras no entran en la analítica de la actividad.
+ * muestra si hay alguna; sus cifras no entran en la analítica de la actividad. Si trae altitud, la grafica con su
+ * propio eje (desde que el reloj empezó a grabar).
  */
 export async function WatchRecordings({
   recordings,
   timeZone,
+  altitude = {},
 }: {
   recordings: SecondaryRecording[];
   timeZone: string;
+  /** Altitud preparada por id de grabación; sin entrada o null, no hay gráfica. */
+  altitude?: Record<string, PreparedSeries | null>;
 }) {
   const t = await getTranslations("watchRecordings");
   return (
@@ -47,6 +53,15 @@ export async function WatchRecordings({
               </div>
             ))}
           </dl>
+          {altitude[recording.id] != null && (
+            <ActivityCharts
+              data={altitude[recording.id] as PreparedSeries}
+              title={t("altitudeTitle")}
+              headingId={`reloj-altitud-${recording.id}`}
+              headingLevel={3}
+              showHint={false}
+            />
+          )}
           <p className="text-sm text-tinta-suave">
             {t(recording.attachedBy === "USER" ? "attachedByUser" : "attachedAuto")} {t("notInAnalytics")}
           </p>
