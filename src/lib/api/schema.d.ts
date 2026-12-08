@@ -1,4 +1,4 @@
-// Generado por scripts/api-types.mjs desde velora-api@77e8965893787a14236a0863dd32fe803f399a2a. No editar a mano.
+// Generado por scripts/api-types.mjs desde velora-api@d76c1d2559478d7f1b0d4abf396c5f5d43ff20bc. No editar a mano.
 
 export interface paths {
     "/auth/login": {
