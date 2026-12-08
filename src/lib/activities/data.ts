@@ -97,6 +97,25 @@ export async function getSecondaryRecordings(id: string): Promise<SecondaryRecor
   }
 }
 
+/**
+ * Altitud de una grabación del reloj (ADR-032) con su eje de tiempo y distancia. null si falla: la gráfica es un
+ * extra y no bloquea el detalle.
+ */
+export async function getSecondaryRecordingStreams(
+  id: string,
+): Promise<components["schemas"]["ActivityStreams"] | null> {
+  try {
+    const { data } = await (
+      await api()
+    ).GET("/secondary-recordings/{recordingId}/streams", {
+      params: { path: { recordingId: id }, query: { types: "TIME,DISTANCE,ALTITUDE" } },
+    });
+    return data ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getStreams(id: string): Promise<Loaded<components["schemas"]["ActivityStreams"]>> {
   try {
     const { data, response } = await (

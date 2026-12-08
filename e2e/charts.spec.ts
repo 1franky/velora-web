@@ -27,7 +27,7 @@ test("muestra un panel por serie con mínimo y máximo sin necesidad de cursor",
   await expect(panel(page, "Altitud")).toBeVisible();
   // Sin potencia en el archivo: no hay panel vacío.
   await expect(panel(page, "Potencia")).toHaveCount(0);
-  await expect(page.locator("figure canvas")).toHaveCount(4);
+  await expect(charts(page).locator("figure canvas")).toHaveCount(4);
 });
 
 test("al pasar el cursor muestra el punto en todos los paneles y cambia de eje", async ({ page }) => {
@@ -78,6 +78,17 @@ test("muestra la grabación del reloj con sus métricas y omite las que no tiene
   await expect(watch).toContainText("Se adjuntó sola");
 });
 
+test("grafica la altitud del reloj con su propio eje", async ({ page }) => {
+  await page.goto(RIDE);
+  const altitude = page.getByRole("region", { name: "Altitud del reloj" });
+
+  await expect(altitude.getByRole("figure")).toHaveCount(1);
+  await expect(altitude.getByRole("figure")).toContainText("mín. 2,240 m, máx. 2,420 m");
+  await expect(altitude.locator("canvas")).toHaveCount(1);
+  await expect(altitude.getByRole("radio", { name: "Tiempo" })).toBeAttached();
+  await expect(altitude).toContainText("Pasa el cursor o el dedo sobre la gráfica para ver los valores.");
+});
+
 test("sin grabación del reloj no aparece la sección", async ({ page }) => {
   await page.goto(INDOOR);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -97,7 +108,7 @@ test("en rodillo grafica contra el tiempo, con potencia y sin altitud ni vueltas
 test("el detalle con gráficas no tiene violaciones de accesibilidad WCAG A/AA", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(RIDE);
-  await expect(page.locator("figure canvas")).toHaveCount(4);
+  await expect(charts(page).locator("figure canvas")).toHaveCount(4);
   await expect(page.locator('[data-estado="listo"]')).toBeAttached({ timeout: 20_000 });
 
   // Next envía el <title> después del contenido: analizar antes daría un falso "sin título".
